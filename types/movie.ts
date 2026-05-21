@@ -1,10 +1,9 @@
 export type Movie = {
     id: number,
     title: string,
-    year: number,
-    rating: number,
-    poster: string,
-    img?: string,
+    release_date: number,
+    vote_average: number,
+    poster_path: string,
     overview?: string,
-    backdrop?: string
+    backdrop_path?: string
 }

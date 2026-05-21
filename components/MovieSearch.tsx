@@ -2,67 +2,58 @@
 
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { Movie } from "@/types/movie";
-import { Status } from "@/types/status";
 import { useState } from "react";
 import MovieCard from "./MovieCard";
 import MovieList from "./MovieList";
 import SearchBar from "./SearchBar";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchSearch, fetchTrending } from "@/app/lib/api";
+import { MovieDetail } from "@/types/movieDetail";
+import QueryWrapper from "./QueryWrapper";
 
 export default function MovieSearch(){
+    const queryClient = useQueryClient();
     const [query, setQuery] = useState<string>("");
-    const [status, setStatus] = useState<Status>("idle");
     const [favoriteFilms, setFavoriteFilms] = useLocalStorage<Movie[]>("favorites", []);
+    
+    const {isLoading, isError, data} = useQuery({
+        queryKey: ["trending"],
+        queryFn: fetchTrending
+    });
 
-    const films:Movie[] = [
-        {id: 1, title: "Inception", year: 2010, rating: 8.8, poster: ""},
-        {id: 2, title: "Ball for Judy", year: 2010, rating: 8.8, poster: ""},
-        {id: 3, title: "Ballet", year: 2010, rating: 8.8, poster: ""},
-        {id: 4, title: "Amazing adventure", year: 2010, rating: 8.8, poster: ""},
-        {id: 5, title: "Glass", year: 2010, rating: 8.8, poster: ""},
-    ]
+    const {data: searchData} = useQuery({
+        queryKey: ["search", query],
+        queryFn: () => fetchSearch(query),
+        enabled: query.length>2,
+        staleTime: 1000 * 60
+    })
 
-    const filterMovies = (query : string) => {
-        return films.filter(film => film.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-    }
+    const moviesToShow = query.length >2 ? searchData ?? [] : data ?? [];
 
-    const filteredFilms = filterMovies(query);
-
-    const handleAddToFavorites = (film: Movie) => {
+    const addToWatchlist = (film: Movie) => {
         if(!favoriteFilms.find(f => f.id === film.id)){
             setFavoriteFilms([...favoriteFilms, film])
         }
+        return Promise.resolve();
     }
+
+    const {mutate} =  useMutation({
+        mutationFn: (film: Movie) => addToWatchlist(film),
+        onSuccess: () => queryClient.invalidateQueries({queryKey: ["watchlist"]})
+    })
 
     return (
         <div>
             <SearchBar query={query} onChange={(e)=>setQuery(e.target.value)}/>
-            {filteredFilms.length>0 && (
+            
+            <QueryWrapper isLoading={isLoading} isError={isError} isEmpty={moviesToShow.length===0}>
                 <MovieList>
-                    {filteredFilms.map(film => (
-                        <MovieCard key={film.id} movie={film} onClick={() => handleAddToFavorites(film)}/>
+                    {moviesToShow.map(film => (
+                        <MovieCard key={film.id} movie={film} onClick={() => mutate(film)}/>
                     ))}
                 </MovieList>
-            )}
-            
-            {status === "error" && (
-                <div>
-                    <h1>ERROR</h1>
-                    <p>Something went wrong!</p>
-                </div>
-            )}
+            </QueryWrapper>
 
-            {status === "loading" && (
-                <div>
-                    <h1>Loading....</h1>
-                    <p>Wait a minute....</p>
-                </div>
-            )}
-
-            {status === "success" && (
-                <div>
-                    <h1>You successfully logged in!</h1>
-                </div>
-            )}
         </div>
     );
 }

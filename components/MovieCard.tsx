@@ -10,9 +10,9 @@ export default function MovieCard({movie, onClick}: MovieCardProps){
     return (
         <div>
             <h1>{movie.title}</h1>
-            <p>{movie.year}</p>
-            <p>{movie.rating}</p>
-            {movie.poster && <Image width={50} height={50} alt="movie image" src={`${movie.poster}`} priority/>}
+            <p>{movie.release_date}</p>
+            <p>{movie.vote_average}</p>
+            {movie.poster_path && <Image width={50} height={50} alt="movie image" src={`${movie.poster_path}`} priority/>}
 
             <button onClick={onClick}>Add to favorites</button>
         </div>

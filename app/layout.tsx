@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
+import Providers from "./providers";
 
 
 export const metadata: Metadata = {
@@ -23,7 +24,11 @@ export default function RootLayout({
             <Link href="/watchlist">Watchlist</Link>
           </nav>
         </header>
-        <main>{children}</main>
+        <main>
+          <Providers>
+            {children}
+          </Providers>
+        </main>
         <footer>Footer</footer>
       </body>
     </html>
