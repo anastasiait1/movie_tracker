@@ -10,5 +10,6 @@ export type MovieDetail = {
     backdrop_path?: string,
     genres: Genre[],
     runtime: number,
-    tagline: string
+    tagline: string,
+    adult: boolean
 }

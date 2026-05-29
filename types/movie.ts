@@ -7,3 +7,5 @@ export type Movie = {
     overview?: string,
     backdrop_path?: string
 }
+
+export type MovieEditForm = Partial<Movie>

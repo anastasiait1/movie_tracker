@@ -24,8 +24,8 @@ export default function QueryWrapper({isLoading, isError, isEmpty, children}:Que
 
             {isEmpty && (
                 <div>
-                    <h1>Empty value</h1>
-                    <p>You're input is empty</p>
+                   <h1>Empty value</h1>
+                    {<p>You're input is empty</p>}
                 </div>
             )}
 

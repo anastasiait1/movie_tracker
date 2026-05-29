@@ -2,7 +2,7 @@ import { Movie } from "@/types/movie";
 import Image from "next/image";
 
 type MovieCardProps = {
-    movie: Movie
+    movie: Pick<Movie, "id" | "title" | "poster_path" | "vote_average" | "release_date">
     onClick():void 
 }
 

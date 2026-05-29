@@ -8,14 +8,15 @@ import MovieList from "./MovieList";
 import SearchBar from "./SearchBar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchSearch, fetchTrending } from "@/app/lib/api";
-import { MovieDetail } from "@/types/movieDetail";
 import QueryWrapper from "./QueryWrapper";
+import { SORT_OPTIONS, SortOption } from "@/types/sortOptions";
 
 export default function MovieSearch(){
     const queryClient = useQueryClient();
     const [query, setQuery] = useState<string>("");
     const [favoriteFilms, setFavoriteFilms] = useLocalStorage<Movie[]>("favorites", []);
-    
+    const [sort, setSort] = useState<SortOption>("popular");
+
     const {isLoading, isError, data} = useQuery({
         queryKey: ["trending"],
         queryFn: fetchTrending
@@ -28,7 +29,7 @@ export default function MovieSearch(){
         staleTime: 1000 * 60
     })
 
-    const moviesToShow = query.length >2 ? searchData ?? [] : data ?? [];
+    const moviesToShow = query.length >2 ? searchData?.results ?? [] : data?.results ?? [];
 
     const addToWatchlist = (film: Movie) => {
         if(!favoriteFilms.find(f => f.id === film.id)){
@@ -46,6 +47,13 @@ export default function MovieSearch(){
         <div>
             <SearchBar query={query} onChange={(e)=>setQuery(e.target.value)}/>
             
+            <label htmlFor="sort_option">Choose a sort option</label>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortOption)} name="sort" id="sort_option">
+                <option value="">--choose an option--</option>
+                {Object.entries(SORT_OPTIONS).map(([key, label]) => (
+                    <option key={key} value={key}>{label}</option>
+                ))}
+            </select>
             <QueryWrapper isLoading={isLoading} isError={isError} isEmpty={moviesToShow.length===0}>
                 <MovieList>
                     {moviesToShow.map(film => (

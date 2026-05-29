@@ -1,8 +1,4 @@
 
-
-import { Dispatch, SetStateAction, useState } from "react";
-import { Movie } from "@/types/movie";
-
 type SearchBarProps = {
     query: string,
     onChange(e: React.ChangeEvent<HTMLInputElement>): void
