@@ -32,3 +32,12 @@ export const fetchMovie = async (id: string) : Promise<Omit<MovieDetail, "adult"
     const data = await response.json();
     return data;
 }
+
+export const fetchSimilar = async (id: string) : Promise<Movie[]> => {
+    const response = await fetch(`https://api.themoviedb.org/3/movie/${id}/similar?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`)
+    if(!response.ok){
+        throw new Error(`error with status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+}

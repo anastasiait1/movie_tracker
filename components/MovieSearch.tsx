@@ -6,15 +6,14 @@ import { useState } from "react";
 import MovieCard from "./MovieCard";
 import MovieList from "./MovieList";
 import SearchBar from "./SearchBar";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { fetchSearch, fetchTrending } from "@/app/lib/api";
 import QueryWrapper from "./QueryWrapper";
 import { SORT_OPTIONS, SortOption } from "@/types/sortOptions";
+import { addToWatchlist } from "@/app/actions/watchlist";
 
 export default function MovieSearch(){
-    const queryClient = useQueryClient();
     const [query, setQuery] = useState<string>("");
-    const [favoriteFilms, setFavoriteFilms] = useLocalStorage<Movie[]>("favorites", []);
     const [sort, setSort] = useState<SortOption>("popular");
 
     const {isLoading, isError, data} = useQuery({
@@ -31,17 +30,10 @@ export default function MovieSearch(){
 
     const moviesToShow = query.length >2 ? searchData?.results ?? [] : data?.results ?? [];
 
-    const addToWatchlist = (film: Movie) => {
-        if(!favoriteFilms.find(f => f.id === film.id)){
-            setFavoriteFilms([...favoriteFilms, film])
-        }
-        return Promise.resolve();
-    }
 
-    const {mutate} =  useMutation({
-        mutationFn: (film: Movie) => addToWatchlist(film),
-        onSuccess: () => queryClient.invalidateQueries({queryKey: ["watchlist"]})
-    })
+    const handleAddToFavorites = async (film: Movie) => {
+        await addToWatchlist(film.id);
+    }
 
     return (
         <div>
@@ -57,7 +49,7 @@ export default function MovieSearch(){
             <QueryWrapper isLoading={isLoading} isError={isError} isEmpty={moviesToShow.length===0}>
                 <MovieList>
                     {moviesToShow.map(film => (
-                        <MovieCard key={film.id} movie={film} onClick={() => mutate(film)}/>
+                        <MovieCard key={film.id} movie={film} onClick={() => handleAddToFavorites(film)}/>
                     ))}
                 </MovieList>
             </QueryWrapper>
