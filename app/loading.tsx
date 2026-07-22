@@ -1,5 +1,9 @@
+import MovieListSkeleton from "@/components/MovieListSkeleton";
+
 export default function Loading(){
     return(
-        <h1>Loading...</h1>
+        <div className="py-8">
+            <MovieListSkeleton/>
+        </div>
     )
 }
